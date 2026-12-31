@@ -1,25 +1,28 @@
-"""Draw the tiny walking girl and export assets/walk.gif.
+"""Draw the tiny walking girl and export assets/walk.gif and walk-mobile.gif.
 
     python tools/make_sprite.py
 
-Needs Pillow. She is drawn at 24x32 pixels, one rectangle at a time, and walks
-to and fro across a wider scene with a thought bubble over her head. The scene
-is enlarged 4x with nearest-neighbour so every edge stays hard. The README
-shows it at half the file's size, so she stands 64px tall, twice the size she
-was drawn at.
+Needs Pillow. She is drawn one rectangle at a time, 24x32 pixels plus the open
+laptop she carries, and walks to and fro across a wide scene with a thought
+bubble over her head. The scene is enlarged with nearest-neighbour so every
+edge stays hard. The README shows the wide file at half its size, so she stands
+128px tall. Phones get a narrower scene, so she stays big there too.
 """
 from pathlib import Path
 
 from PIL import Image, ImageOps
 
-WIDTH, HEIGHT = 24, 32
-SCALE = 4
-FRAME_MS = 160
+WIDTH, HEIGHT = 40, 32
+LEFT = 8  # empty columns behind her, so that her middle is the canvas middle
+SCALE = 8
+FRAME_MS = 80
 PAUSE_MS = 1100  # she stops to think at each end of the walk
 BLINK_MS = 140
 THOUGHT = "hi! i'm swastika"
-CYCLES = 4  # walk cycles in each direction
-OUT = Path(__file__).resolve().parent.parent / "assets" / "walk.gif"
+MARGIN = 18  # from her middle to the edge of the scene when she stops
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+# File name and walk cycles in each direction.
+SCENES = {"walk.gif": 12, "walk-mobile.gif": 5}
 
 # Index 0 is transparent. Change a colour here and it changes in every frame.
 COLOURS = {
@@ -34,23 +37,31 @@ COLOURS = {
     "jeans_dark": (42, 74, 128),  # the leg further away
     "yellow": (226, 170, 40),
     "cream": (255, 241, 200),   # inside of the thought bubble
+    "shell": (176, 184, 196),   # laptop
+    "shell_dark": (104, 112, 128),
+    "screen": (120, 214, 232),
+    "code": (240, 252, 255),    # lines of text on the screen
 }
 INDEX = {name: i for i, name in enumerate(COLOURS)}
 
 # One entry per frame. Legs are (hip x, foot x, lift): feet stay on the bottom
-# row unless lifted. "up" raises the body 1px as the legs pass each other.
-# "arm" and "hair" slide the hand and the hair tips sideways by 1px.
+# row unless lifted. "up" raises the body 1px as the legs pass each other, and
+# "hair" slides the hair tips by 1px. The planted leg slides back while the
+# other swings forward; halfway through the cycle the legs swap over.
+PLANTED = [(12, 14, 0), (11, 12, 0), (11, 10, 0), (10, 9, 0)]
+SWINGING = [(9, 7, 0), (9, 7, 2), (10, 9, 3), (11, 12, 2)]
+UP = [0, 0, 1, 1]
+HAIR = [0, 0, -1, -1]
 FRAMES = [
-    {"near": (12, 14, 0), "far": (9, 7, 0), "up": 0, "arm": -1, "hair": 0},
-    {"near": (11, 11, 0), "far": (10, 9, 2), "up": 1, "arm": 0, "hair": -1},
-    {"near": (9, 7, 0), "far": (12, 14, 0), "up": 0, "arm": 1, "hair": 0},
-    {"near": (10, 9, 2), "far": (11, 11, 0), "up": 1, "arm": 0, "hair": -1},
+    {"near": near, "far": far, "up": up, "hair": hair}
+    for nears, fars in ((PLANTED, SWINGING), (SWINGING, PLANTED))
+    for near, far, up, hair in zip(nears, fars, UP, HAIR)
 ]
-STANDING = {"near": (9, 9, 0), "far": (12, 12, 0), "up": 0, "arm": 0, "hair": 0}
+STANDING = {"near": (9, 9, 0), "far": (12, 12, 0), "up": 0, "hair": 0}
 
 # How far she moves going into each frame above, and into standing still. This
 # matches the planted foot, so her shoes grip the ground instead of sliding.
-STEPS = [4, 3, 4, 3]
+STEPS = [2, 2, 2, 1] * 2
 FIRST_STEP = LAST_STEP = 3
 
 # Only the letters she needs. Each is 7 pixels tall.
@@ -73,6 +84,7 @@ def draw_frame(pose):
     img = Image.new("P", (WIDTH, HEIGHT), INDEX["clear"])
 
     def box(x, y, w, h, colour):
+        x += LEFT
         img.paste(INDEX[colour], (x, y, x + w, y + h))
 
     def leg(hip, foot, lift, colour):
@@ -99,11 +111,23 @@ def draw_frame(pose):
     box(8, y + 21, 8, 1, "red_dark")
     box(9, y + 22, 6, 2, "jeans")
 
-    # Arm: shoulder, then a sleeve and hand that swing.
-    hand = 11 + pose["arm"]
-    box(11, y + 15, 2, 2, "red_dark")
-    box(hand, y + 17, 2, 2, "red_dark")
-    box(hand, y + 19, 2, 1, "skin")
+    # Open laptop, side on: the screen leans away from her at the far end.
+    for row in range(9):
+        x = 22 + row // 3
+        top = y + 18 - row
+        box(x, top, 5, 1, "shell_dark")
+        if 0 < row < 8:
+            box(x + 1, top, 3, 1, "screen")
+        if row in (2, 4, 6):
+            box(x + 1, top, 2, 1, "code")
+    box(14, y + 19, 12, 1, "shell")
+    box(14, y + 20, 12, 1, "shell_dark")
+
+    # Arm: shoulder, elbow, then a forearm and hand under the laptop.
+    box(11, y + 15, 2, 4, "red_dark")
+    box(11, y + 19, 3, 2, "red_dark")
+    box(12, y + 21, 5, 1, "red_dark")
+    box(17, y + 21, 3, 1, "skin")
 
     # Square head: hair block, then the face cut into it.
     box(5, y, 13, 1, "rim")
@@ -150,10 +174,10 @@ def draw_bubble():
     return img
 
 
-def draw_scene(pose, x, facing_left, bubble, distance):
-    """Her and her bubble, x pixels into a walk of the given distance."""
+def draw_scene(pose, middle, facing_left, bubble, width):
+    """Her, standing at column middle, with the bubble over her head."""
     lift = bubble.height + 4  # room for the trail of dots
-    scene = Image.new("P", (bubble.width + distance, lift + HEIGHT), INDEX["clear"])
+    scene = Image.new("P", (width, lift + HEIGHT), INDEX["clear"])
 
     def dot(cx, y, size):
         scene.paste(INDEX["rim"], (cx, y + 1, cx + size, y + size - 1))
@@ -163,8 +187,9 @@ def draw_scene(pose, x, facing_left, bubble, distance):
     girl = draw_frame(pose)
     if facing_left:
         girl = ImageOps.mirror(girl)
+    # Near the edges the bubble stops and she walks on underneath it.
+    x = min(max(middle - bubble.width // 2, 0), width - bubble.width)
     scene.paste(bubble, (x, 0))
-    middle = x + bubble.width // 2
     scene.paste(girl, (middle - WIDTH // 2, lift))
     # Two dots beside her head lead up to the bubble.
     if facing_left:
@@ -176,36 +201,38 @@ def draw_scene(pose, x, facing_left, bubble, distance):
     return scene
 
 
-def walk():
+def walk(cycles):
     """Yield (pose, x, facing left, milliseconds): over, pause, back, pause."""
     path = [FIRST_STEP]
-    for i in range(1, CYCLES * len(FRAMES)):
+    for i in range(1, cycles * len(FRAMES)):
         path.append(path[-1] + STEPS[i % len(STEPS)])
     end = path[-1] + LAST_STEP
     blink = {**STANDING, "blink": True}
     for facing_left in (False, True):
         for i, x in enumerate(path):
-            yield FRAMES[i % 4], end - x if facing_left else x, facing_left, FRAME_MS
+            pose = FRAMES[i % len(FRAMES)]
+            yield pose, end - x if facing_left else x, facing_left, FRAME_MS
         stop = 0 if facing_left else end
         yield STANDING, stop, facing_left, PAUSE_MS
         yield blink, stop, facing_left, BLINK_MS
         yield STANDING, stop, facing_left, PAUSE_MS // 2
 
 
-def main():
+def export(name, cycles):
     palette = [channel for rgb in COLOURS.values() for channel in rgb]
     bubble = draw_bubble()
-    shots = list(walk())
-    distance = max(x for _, x, _, _ in shots)
+    shots = list(walk(cycles))
+    width = max(x for _, x, _, _ in shots) + 2 * MARGIN
     frames = []
     for pose, x, facing_left, _ in shots:
-        frame = draw_scene(pose, x, facing_left, bubble, distance)
+        frame = draw_scene(pose, MARGIN + x, facing_left, bubble, width)
         frame.putpalette(palette)
         size = (frame.width * SCALE, frame.height * SCALE)
         frames.append(frame.resize(size, Image.Resampling.NEAREST))
-    OUT.parent.mkdir(exist_ok=True)
+    out = ASSETS / name
+    out.parent.mkdir(exist_ok=True)
     frames[0].save(
-        OUT,
+        out,
         save_all=True,
         append_images=frames[1:],
         duration=[ms for *_, ms in shots],
@@ -214,8 +241,13 @@ def main():
         disposal=2,  # clear each frame before the next, so no trails
         optimize=False,
     )
-    print(f"{OUT} ({OUT.stat().st_size} bytes)")
+    print(f"{out} ({out.stat().st_size} bytes)")
     print(f"show at {frames[0].width // 2}x{frames[0].height // 2}")
+
+
+def main():
+    for name, cycles in SCENES.items():
+        export(name, cycles)
 
 
 if __name__ == "__main__":
