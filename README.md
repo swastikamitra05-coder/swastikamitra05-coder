@@ -16,6 +16,6 @@ I am an undergraduate student studying information technology, exploring the wid
 
 ### `/stack hobbit`
 
-<sub>gathered along the way, still learning most of it</sub>
+gathered along the way, still learning most of it
 
-<picture><source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=py,js,ts,solidity,html,css,tailwind,react,nextjs,vite,nodejs,express,fastapi,opencv,git,vercel&perline=8&theme=light"><img src="https://skillicons.dev/icons?i=py,js,ts,solidity,html,css,tailwind,react,nextjs,vite,nodejs,express,fastapi,opencv,git,vercel&perline=8&theme=dark" width="320" alt="Python, JavaScript, TypeScript, Solidity, HTML, CSS, Tailwind CSS, React, Next.js, Vite, Node.js, Express, FastAPI, OpenCV, Git, Vercel"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=py,js,ts,solidity,html,css,tailwind,react,nextjs,vite,nodejs,express,fastapi,opencv,git,vercel,github,java,kotlin,androidstudio&perline=10&theme=light"><img src="https://skillicons.dev/icons?i=py,js,ts,solidity,html,css,tailwind,react,nextjs,vite,nodejs,express,fastapi,opencv,git,vercel,github,java,kotlin,androidstudio&perline=10&theme=dark" width="832" alt="Python, JavaScript, TypeScript, Solidity, HTML, CSS, Tailwind CSS, React, Next.js, Vite, Node.js, Express, FastAPI, OpenCV, Git, Vercel, GitHub, Java, Kotlin, Android Studio"></picture>
