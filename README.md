@@ -1,6 +1,6 @@
 <picture><source media="(max-width: 600px)" srcset="assets/walk-mobile.gif"><img src="assets/walk.gif" width="832" alt="hi! i'm swastika. A pixel-art girl with long dark hair, a red sweater, blue jeans and mustard-yellow shoes walks to and fro carrying an open laptop, thinking her greeting in a small cloud."></picture>
 
-> *"Everything is a win if the goal is to experience and learn"*
+<p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/quote-mobile-light.svg"><source media="(max-width: 600px)" srcset="assets/quote-mobile-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/quote-light.svg"><img src="assets/quote-dark.svg" width="832" alt="Everything is a win if the goal is to experience and learn"></picture></p>
 
 ### `/about me`
 
