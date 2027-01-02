@@ -19,3 +19,7 @@ I am an undergraduate student studying information technology, exploring the wid
 gathered along the way, still learning most of it
 
 <picture><source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=py,js,ts,solidity,html,css,tailwind,react,nextjs,vite,nodejs,express,fastapi,opencv,git,vercel,github,java,kotlin,androidstudio&perline=10&theme=light"><img src="https://skillicons.dev/icons?i=py,js,ts,solidity,html,css,tailwind,react,nextjs,vite,nodejs,express,fastapi,opencv,git,vercel,github,java,kotlin,androidstudio&perline=10&theme=dark" width="832" alt="Python, JavaScript, TypeScript, Solidity, HTML, CSS, Tailwind CSS, React, Next.js, Vite, Node.js, Express, FastAPI, OpenCV, Git, Vercel, GitHub, Java, Kotlin, Android Studio"></picture>
+
+### `/learning`
+
+**[Introduction to Generative AI](https://www.skills.google/public_profiles/bd00fcb9-bad5-4d07-9ad6-17713cb88830/badges/30750696)** (Google Cloud): course completion badge.
